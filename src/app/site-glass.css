@@ -1,0 +1,156 @@
+:root {
+  --motion-ease: cubic-bezier(.2, .65, .25, 1);
+  --glass-ink: #2d352a;
+  --glass-tint: rgba(233, 237, 228, .88);
+  --glass-selected: #e4ebe0;
+  --glass-edge: rgba(89, 106, 82, .36);
+  --glass-shadow: 0 4px 14px rgba(46, 60, 41, .12), inset 0 1px 0 rgba(255, 255, 255, .95);
+}
+
+.glass-panel,
+.glass-tile {
+  color: var(--glass-ink);
+  border: 1px solid var(--glass-edge);
+  box-shadow: var(--glass-shadow);
+  -webkit-backdrop-filter: blur(18px) saturate(1.08);
+  backdrop-filter: blur(18px) saturate(1.08);
+}
+
+.glass-panel {
+  background: linear-gradient(150deg, rgba(255, 255, 255, .9), rgba(241, 243, 236, .84));
+}
+
+.glass-tile {
+  background-color: var(--glass-tint);
+  background-image: linear-gradient(165deg, rgba(255, 255, 255, .68), transparent 75%);
+  cursor: pointer;
+  transition: background-color .2s var(--motion-ease), border-color .2s var(--motion-ease),
+              box-shadow .2s var(--motion-ease), transform .2s var(--motion-ease);
+}
+
+.ss a.glass-tile { color: var(--glass-ink); }
+
+@media (hover: hover) {
+  .glass-tile:not(:disabled):hover {
+    background-color: #edf2e9;
+    border-color: #809478;
+    box-shadow: 0 5px 16px rgba(46, 60, 41, .17), inset 0 1px 0 white;
+  }
+}
+
+.glass-tile:not(:disabled):active { transform: translateY(1px); }
+.glass-tile:disabled { cursor: default; }
+.glass-tile:focus-visible, .glass-panel :focus-visible {
+  outline: 2px solid #52694a;
+  outline-offset: 3px;
+}
+
+.navbar-desktop {
+  position: fixed;
+  inset: 16px 0 auto;
+  z-index: 50;
+  display: flex;
+  justify-content: center;
+  padding-inline: 16px;
+  pointer-events: none;
+}
+
+.site-nav {
+  display: flex;
+  align-items: center;
+  gap: clamp(14px, 2vw, 32px);
+  padding: 7px 8px 7px 18px;
+  border-color: rgba(255, 255, 255, .85);
+  border-radius: 14px;
+  pointer-events: auto;
+}
+
+.navbar-mobile { display: none; }
+.site-nav-trigger, .site-nav-menu {
+  pointer-events: auto;
+  position: fixed;
+  right: 16px;
+}
+.site-nav-trigger {
+  top: 16px;
+  display: grid;
+  place-items: center;
+  width: 50px;
+  height: 50px;
+  border-radius: 13px;
+}
+.site-nav-menu {
+  top: 76px;
+  width: min(320px, calc(100vw - 32px));
+  max-height: calc(100svh - 96px);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  border-radius: 15px;
+  padding: 10px;
+}
+
+@media (max-width: 860px) {
+  .navbar-desktop { display: none; }
+  .navbar-mobile { display: block; }
+}
+
+.site-footer {
+  overflow: hidden;
+  background: #101519;
+  color: #d3dce2;
+}
+.site-footer__content {
+  width: min(1120px, calc(100% - 48px));
+  margin-inline: auto;
+  padding-top: clamp(42px, 6vw, 84px);
+}
+.site-footer__grid {
+  display: grid;
+  grid-template-columns: 1.45fr repeat(4, 1fr);
+  gap: 30px;
+}
+.site-footer__brand img {
+  width: auto;
+  height: 22px;
+  margin-bottom: 16px;
+}
+.site-footer__brand p { max-width: 29ch; }
+.site-footer h2 { margin-bottom: 14px; color: white; font-size: .9rem; font-weight: 600; letter-spacing: 0; }
+.site-footer p, .site-footer li, .site-footer__bar { font-size: .875rem; }
+.site-footer li + li { margin-top: 8px; }
+.site-footer a { transition: color .2s var(--motion-ease); }
+.site-footer a:hover { color: white; text-decoration: underline; text-underline-offset: .25em; }
+.site-footer a:focus-visible { outline: 2px solid #bdd6e4; outline-offset: 4px; }
+.site-footer__bar {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 10px 24px;
+  border-top: 1px solid #465158;
+  padding-block: 16px;
+  margin-top: 38px;
+}
+.site-footer__art {
+  display: block;
+  width: 100%;
+  height: auto;
+  min-height: clamp(160px, 20vw, 240px);
+  object-fit: cover;
+  object-position: 45% center;
+  mask-image: linear-gradient(to bottom, transparent, black 18%);
+}
+
+@media (max-width: 900px) {
+  .site-footer__grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .site-footer__brand { grid-column: 1 / -1; }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  main { animation: page-appear .32s var(--motion-ease); }
+  @keyframes page-appear { from { opacity: .65; } to { opacity: 1; } }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  .glass-tile, .glass-panel { transition: none; }
+}

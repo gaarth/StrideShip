@@ -9,7 +9,7 @@ export function ExportsModel() {
       id="how-it-works"
       style={{
         padding: "clamp(60px, 8vh, 100px) 0",
-        backgroundColor: "#F5F4F0", 
+        backgroundColor: "#e8eef4",
         borderTop: "1px solid rgba(0, 0, 0, 0.06)",
       }}
     >

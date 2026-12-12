@@ -41,9 +41,10 @@ const nextConfig: NextConfig = {
           },
         ],
       },
-      // Long-term caching for static assets (incl. JS/CSS chunks)
+      // Long-term caching for public images and fonts.
+      // JS/CSS are left to Next so dev chunks are not frozen as immutable.
       {
-        source: "/(.*)\\.(ico|svg|png|jpg|jpeg|webp|avif|woff|woff2|js|css)",
+        source: "/((?!_next/).*)\\.(ico|svg|png|jpg|jpeg|webp|avif|mp4|woff|woff2)",
         headers: [
           {
             key: "Cache-Control",

@@ -1,6 +1,9 @@
 import type { Metadata, Viewport } from "next";
 import { Work_Sans, Libre_Baskerville } from "next/font/google";
 import "./globals.css";
+import "./site-glass.css";
+import "./workflows.css";
+import { Footer } from "@/components/sections/footer";
 
 const workSans = Work_Sans({
   subsets: ["latin"],
@@ -111,8 +114,8 @@ export const metadata: Metadata = {
 
 export const viewport: Viewport = {
   themeColor: [
-    { media: "(prefers-color-scheme: dark)", color: "#F5F4F0" },
-    { media: "(prefers-color-scheme: light)", color: "#F5F4F0" },
+    { media: "(prefers-color-scheme: dark)", color: "#0D0D0D" },
+    { media: "(prefers-color-scheme: light)", color: "#E8EEF4" },
   ],
   width: "device-width",
   initialScale: 1,
@@ -255,26 +258,19 @@ const homeBreadcrumb = {
 };
 
 import { SmoothScroll } from "@/components/smooth-scroll";
+import { TooltipProvider } from "@/components/ui/tooltip";
 
 export default function RootLayout({
   children,
 }: Readonly<{ children: React.ReactNode }>) {
   return (
-    <html lang="en" className={`${workSans.variable} ${libreBaskerville.variable} antialiased dark`} style={{ fontFamily: "var(--font-worksans)" }}>
+    <html lang="en" className={`${workSans.variable} ${libreBaskerville.variable} antialiased`} style={{ fontFamily: "var(--font-worksans)" }}>
       <head>
         {/* Transparent boat favicons — light/dark chrome; SVG first so tabs stay sharp */}
         <link rel="icon" href="/favicon-light.svg" type="image/svg+xml" media="(prefers-color-scheme: light)" />
         <link rel="icon" href="/favicon-dark.svg" type="image/svg+xml" media="(prefers-color-scheme: dark)" />
         <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
         <link rel="apple-touch-icon" href="/apple-touch-icon.png" sizes="180x180" />
-        {/* Preconnect to external domains for performance */}
-        {/* LCP: first hero frame (JPG 3840×2160) */}
-        <link
-          rel="preload"
-          as="image"
-          href="/assets/hero-frames/ezgif-frame-001.jpg"
-          fetchPriority="high"
-        />
         <link rel="preconnect" href="https://cal.com" />
         {/* DNS prefetch for analytics/third-party */}
         <link rel="dns-prefetch" href="https://www.linkedin.com" />
@@ -302,9 +298,12 @@ export default function RootLayout({
         />
       </head>
       <body>
-        <SmoothScroll>
-          {children}
-        </SmoothScroll>
+        <TooltipProvider delayDuration={150}>
+          <SmoothScroll>
+            {children}
+            <Footer />
+          </SmoothScroll>
+        </TooltipProvider>
       </body>
     </html>
   );

@@ -1,55 +1,12 @@
 "use client";
 
-import { useState, useEffect, useRef } from "react";
 import { motion } from "framer-motion";
 
 /* ── Smooth Counting Up Animation Component ────────────────────── */
-function AnimatedCountUp({ target, suffix = "", duration = 1600 }: { target: number; suffix?: string; duration?: number }) {
-  const [count, setCount] = useState(0);
-  const [started, setStarted] = useState(false);
-  const ref = useRef<HTMLSpanElement>(null);
-
-  useEffect(() => {
-    const el = ref.current;
-    if (!el) return;
-    const observer = new IntersectionObserver(
-      (entries) => {
-        if (entries[0].isIntersecting && !started) {
-          setStarted(true);
-        }
-      },
-      { threshold: 0.15 }
-    );
-    observer.observe(el);
-    return () => observer.disconnect();
-  }, [started]);
-
-  useEffect(() => {
-    if (!started) return;
-    let startTime: number | null = null;
-    let animationFrameId: number;
-
-    const animate = (currentTime: number) => {
-      if (!startTime) startTime = currentTime;
-      const progress = Math.min((currentTime - startTime) / duration, 1);
-      // Easing function (cubic ease-out)
-      const easeOutProgress = 1 - Math.pow(1 - progress, 3);
-      setCount(Math.floor(easeOutProgress * target));
-
-      if (progress < 1) {
-        animationFrameId = requestAnimationFrame(animate);
-      } else {
-        setCount(target);
-      }
-    };
-
-    animationFrameId = requestAnimationFrame(animate);
-    return () => cancelAnimationFrame(animationFrameId);
-  }, [started, target, duration]);
-
+function AnimatedCountUp({ target, suffix = "" }: { target: number; suffix?: string; duration?: number }) {
   return (
-    <span ref={ref} style={{ fontFamily: "var(--font-worksans), Space Grotesk, monospace", fontVariantNumeric: "tabular-nums" }}>
-      {count}
+    <span style={{ fontFamily: "var(--font-worksans), system-ui, sans-serif", fontVariantNumeric: "tabular-nums" }}>
+      {target}
       {suffix}
     </span>
   );
@@ -72,23 +29,46 @@ export function ExportsHero() {
 
   return (
     <section
+      id="hero"
       style={{
         position: "relative",
-        paddingTop: "clamp(100px, 12vh, 140px)",
-        paddingBottom: "clamp(40px, 6vh, 60px)",
-        backgroundColor: "#F5F4F0", // Kept original cream theme
+        minHeight: "100svh",
+        display: "flex",
+        alignItems: "flex-end",
+        overflow: "hidden",
+        color: "#EEF2F5",
       }}
     >
+      {/* eslint-disable-next-line @next/next/no-img-element */}
+      <img
+        src="/images/landing/hero-desktop.jpg?v=3840"
+        alt=""
+        width={3840}
+        height={2160}
+        style={{ position: "absolute", inset: 0, width: "100%", height: "100%", objectFit: "cover", objectPosition: "62% 50%" }}
+      />
+      <div
+        aria-hidden
+        style={{
+          position: "absolute",
+          inset: 0,
+          background: "linear-gradient(90deg, rgba(13,13,13,.84) 0%, rgba(13,13,13,.5) 46%, rgba(13,13,13,.28) 100%)",
+        }}
+      />
       <div
         style={{
+          position: "relative",
+          zIndex: 1,
           width: "92%",
-          maxWidth: "1200px", // Reduced from 1320px for a tighter, more readable block
+          maxWidth: "1200px",
           margin: "0 auto",
+          paddingTop: "clamp(120px, 16vh, 180px)",
+          paddingBottom: "clamp(48px, 7vh, 80px)",
         }}
       >
         {/* Hero Title */}
         <motion.h1
-          initial={{ opacity: 0, y: 16 }}
+          initial={{ opacity: 1, y: 0 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.6, ease: [0.16, 1, 0.3, 1] }}
           style={{
@@ -96,25 +76,25 @@ export function ExportsHero() {
             fontWeight: 800,
             lineHeight: 1.05,
             letterSpacing: "-0.04em",
-            color: "#0F172A",
+            color: "#EEF2F5",
             maxWidth: "960px",
             marginBottom: "20px",
           }}
         >
           Connecting Indian manufacturers with vetted buyers through{" "}
-          <span style={{ color: "#0F172A" }}>structured joint ventures</span>.
+          <span style={{ color: "#EEF2F5" }}>structured joint ventures</span>.
         </motion.h1>
 
         {/* Subtitle */}
         <motion.p
-          initial={{ opacity: 0, y: 16 }}
+          initial={{ opacity: 1, y: 0 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.6, delay: 0.1, ease: [0.16, 1, 0.3, 1] }}
           style={{
             fontSize: "clamp(0.95rem, 1.2vw, 1.05rem)",
             fontWeight: 400,
             lineHeight: 1.6,
-            color: "#475569",
+            color: "#C5D2DE",
             maxWidth: "680px",
             marginBottom: "48px",
           }}
@@ -125,7 +105,7 @@ export function ExportsHero() {
 
         {/* Dual CTAs */}
         <motion.div
-          initial={{ opacity: 0, y: 16 }}
+          initial={{ opacity: 1, y: 0 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.6, delay: 0.2, ease: [0.16, 1, 0.3, 1] }}
           style={{
@@ -136,9 +116,9 @@ export function ExportsHero() {
             marginBottom: "64px",
           }}
         >
-          {/* CTA 1: Solid Dark Pill */}
           <button
             onClick={() => scrollTo("inquiry-form")}
+            className="glass-tile"
             style={{
               display: "inline-flex",
               alignItems: "center",
@@ -146,20 +126,10 @@ export function ExportsHero() {
               gap: "10px",
               height: "48px",
               padding: "0 28px",
-              borderRadius: "9999px",
-              border: "1px solid #0F172A",
-              background: "#0F172A",
-              color: "#FFFFFF",
+              borderRadius: "12px",
               fontSize: "0.9rem",
               fontWeight: 600,
               cursor: "pointer",
-              transition: "all 0.3s cubic-bezier(0.16, 1, 0.3, 1)",
-            }}
-            onMouseEnter={(e) => {
-              e.currentTarget.style.backgroundColor = "#1E293B";
-            }}
-            onMouseLeave={(e) => {
-              e.currentTarget.style.backgroundColor = "#0F172A";
             }}
           >
             I&apos;m an Indian Manufacturer
@@ -180,21 +150,21 @@ export function ExportsHero() {
               height: "48px",
               padding: "0 28px",
               borderRadius: "9999px",
-              border: "1px solid rgba(15, 23, 42, 0.2)",
+              border: "1px solid rgba(255, 255, 255, 0.45)",
               background: "transparent",
-              color: "#0F172A",
+              color: "#FFFFFF",
               fontSize: "0.9rem",
               fontWeight: 600,
               cursor: "pointer",
               transition: "all 0.3s cubic-bezier(0.16, 1, 0.3, 1)",
             }}
             onMouseEnter={(e) => {
-              e.currentTarget.style.backgroundColor = "rgba(15, 23, 42, 0.05)";
-              e.currentTarget.style.borderColor = "rgba(15, 23, 42, 0.4)";
+              e.currentTarget.style.backgroundColor = "rgba(255, 255, 255, 0.12)";
+              e.currentTarget.style.borderColor = "rgba(255, 255, 255, 0.7)";
             }}
             onMouseLeave={(e) => {
               e.currentTarget.style.backgroundColor = "transparent";
-              e.currentTarget.style.borderColor = "rgba(15, 23, 42, 0.2)";
+              e.currentTarget.style.borderColor = "rgba(255, 255, 255, 0.45)";
             }}
           >
             I&apos;m an International Buyer
@@ -207,7 +177,7 @@ export function ExportsHero() {
 
         {/* STAT CARDS ROW - Clean, flat, border-driven, no heavy drop shadows */}
         <motion.div
-          initial={{ opacity: 0, y: 24 }}
+          initial={{ opacity: 1, y: 0 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.8, delay: 0.3, ease: [0.16, 1, 0.3, 1] }}
           className="stat-cards-container"
@@ -242,10 +212,13 @@ export function ExportsHero() {
               key={i}
               className="stat-card"
               style={{
-                backgroundColor: "#FFFFFF",
+                background: "linear-gradient(180deg, rgba(28, 28, 28, 0.62) 0%, rgba(13, 13, 13, 0.5) 100%)",
+                backdropFilter: "blur(16px) saturate(1.4)",
+                WebkitBackdropFilter: "blur(16px) saturate(1.4)",
                 borderRadius: "16px",
                 padding: "24px 20px",
-                border: "1px solid rgba(0, 0, 0, 0.08)", // Crisp thin border, no shadow
+                border: "1px solid rgba(255, 255, 255, 0.22)",
+                boxShadow: "inset 0 1px 0 rgba(255,255,255,0.28)",
                 display: "flex",
                 flexDirection: "column",
                 alignItems: "flex-start",
@@ -257,7 +230,7 @@ export function ExportsHero() {
                   fontSize: "clamp(1.75rem, 2.5vw, 2.2rem)",
                   fontWeight: 800,
                   letterSpacing: "-0.04em",
-                  color: "#0F172A",
+                  color: "#EEF2F5",
                   lineHeight: 1,
                   marginBottom: "8px",
                 }}
@@ -268,7 +241,7 @@ export function ExportsHero() {
                 style={{
                   fontSize: "0.85rem",
                   fontWeight: 500,
-                  color: "#64748B",
+                  color: "#C5D2DE",
                   lineHeight: 1.4,
                 }}
               >

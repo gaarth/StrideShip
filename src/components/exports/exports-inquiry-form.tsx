@@ -259,8 +259,8 @@ export function ExportsInquiryForm() {
                     padding: "16px 24px",
                     borderRadius: "9999px",
                     border: formData.productOfInterest === opt ? "2px solid #0F172A" : (showErrors && !formData.productOfInterest ? "1px solid #EF4444" : "1px solid rgba(0,0,0,0.1)"),
-                    backgroundColor: formData.productOfInterest === opt ? "#0F172A" : (showErrors && !formData.productOfInterest ? "rgba(239, 68, 68, 0.05)" : "#FFFFFF"),
-                    color: formData.productOfInterest === opt ? "#FFFFFF" : "#0F172A",
+                    backgroundColor: formData.productOfInterest === opt ? "var(--glass-selected)" : (showErrors && !formData.productOfInterest ? "rgba(239, 68, 68, 0.05)" : "#FFFFFF"),
+                    color: formData.productOfInterest === opt ? "#233743" : "#0F172A",
                     fontSize: "0.95rem",
                     fontWeight: 500,
                     cursor: "pointer",
@@ -459,6 +459,7 @@ export function ExportsInquiryForm() {
                     </span>
                   )}
                   <button
+                    className="glass-tile"
                     onClick={() => {
                       if (step === totalSteps - 1) submitForm();
                       else handleNextClick();
@@ -466,10 +467,7 @@ export function ExportsInquiryForm() {
                     disabled={isSubmitting}
                     style={{
                       padding: "14px 32px",
-                      borderRadius: "9999px",
-                      border: "none",
-                      backgroundColor: "#0F172A",
-                      color: "#FFFFFF",
+                      borderRadius: "12px",
                       fontSize: "0.95rem",
                       fontWeight: 600,
                       cursor: "pointer",

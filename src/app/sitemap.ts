@@ -1,5 +1,6 @@
 import type { MetadataRoute } from "next";
 import { blogPosts } from "@/lib/blog-data";
+import { SOLUTIONS_DESKS } from "@/lib/solutions-data";
 
 export default function sitemap(): MetadataRoute.Sitemap {
   const baseUrl = "https://strideship.dev";
@@ -25,7 +26,18 @@ export default function sitemap(): MetadataRoute.Sitemap {
       priority: 0.9,
     },
     {
+      url: `${baseUrl}/book-a-demo`,
+      changeFrequency: "monthly",
+      priority: 0.8,
+    },
+    {
       url: `${baseUrl}/exports`,
+      lastModified: now,
+      changeFrequency: "weekly",
+      priority: 0.9,
+    },
+    {
+      url: `${baseUrl}/solutions`,
       lastModified: now,
       changeFrequency: "weekly",
       priority: 0.9,
@@ -50,6 +62,13 @@ export default function sitemap(): MetadataRoute.Sitemap {
     },
   ];
 
+  const solutionPages: MetadataRoute.Sitemap = SOLUTIONS_DESKS.map((desk) => ({
+    url: `${baseUrl}/solutions/${desk.slug}`,
+    lastModified: now,
+    changeFrequency: "monthly" as const,
+    priority: 0.85,
+  }));
+
   const blogPages: MetadataRoute.Sitemap = blogPosts.map((post) => ({
     url: `${baseUrl}/blog/${post.slug}`,
     lastModified: new Date(post.date),
@@ -57,5 +76,5 @@ export default function sitemap(): MetadataRoute.Sitemap {
     priority: 0.7,
   }));
 
-  return [...staticPages, ...blogPages];
+  return [...staticPages, ...solutionPages, ...blogPages];
 }

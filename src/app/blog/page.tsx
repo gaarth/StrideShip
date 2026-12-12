@@ -1,5 +1,4 @@
 import { Navbar } from "@/components/sections/navbar";
-import { Footer } from "@/components/sections/footer";
 import { blogPosts } from "@/lib/blog-data";
 import { BlogCard } from "./blog-card";
 import Link from "next/link";
@@ -43,7 +42,7 @@ export default function BlogIndex() {
     <main style={{ position: "relative" }}>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbSchema) }} />
       {/* Background */}
-      <div style={{ position: "fixed", top: 0, left: 0, right: 0, bottom: 0, pointerEvents: "none", zIndex: -2, backgroundColor: "#F5F4F0" }} />
+      <div style={{ position: "fixed", top: 0, left: 0, right: 0, bottom: 0, pointerEvents: "none", zIndex: -2, backgroundColor: "#E8EEF4" }} />
 
       <Navbar />
 
@@ -74,7 +73,6 @@ export default function BlogIndex() {
         </div>
       </section>
 
-      <Footer />
     </main>
   );
 }

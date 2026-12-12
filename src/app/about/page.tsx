@@ -1,5 +1,4 @@
 import { Navbar } from "@/components/sections/navbar";
-import { Footer } from "@/components/sections/footer";
 import type { Metadata } from "next";
 
 export const metadata: Metadata = {
@@ -67,7 +66,7 @@ export default function AboutPage() {
       ))}
 
       {/* Locked screen background matching Raft layout */}
-      <div style={{ position: "fixed", top: 0, left: 0, right: 0, bottom: 0, pointerEvents: "none", zIndex: -2, backgroundColor: "#F5F4F0" }} />
+      <div style={{ position: "fixed", top: 0, left: 0, right: 0, bottom: 0, pointerEvents: "none", zIndex: -2, backgroundColor: "#E8EEF4" }} />
 
       <Navbar />
 
@@ -242,7 +241,6 @@ export default function AboutPage() {
         </div>
       </section>
 
-      <Footer />
     </main>
   );
 }

@@ -1,7 +1,7 @@
 "use client";
 
 import { BeamsBackground } from "@/components/ui/beams-background";
-import { StarButton } from "@/components/ui/star-button";
+import { BookDemoLink } from "@/components/sections/route-visuals";
 import Link from "next/link";
 
 export default function ConnectPage() {
@@ -17,7 +17,7 @@ export default function ConnectPage() {
           bottom: 0,
           pointerEvents: "none",
           zIndex: -2,
-          backgroundColor: "#F5F4F0",
+          backgroundColor: "#E8EEF4",
         }}
       />
 
@@ -109,20 +109,7 @@ export default function ConnectPage() {
                 width: "100%",
               }}
             >
-              <a
-                href="https://cal.com/gaarth-godbole/audit-call"
-                target="_blank"
-                rel="noopener noreferrer"
-                style={{ textDecoration: "none" }}
-              >
-                <StarButton
-                  height={56}
-                  paddingX={48}
-                  fontSize="clamp(0.803rem, 1.168vw, 0.88rem)"
-                >
-                  Book a Demo
-                </StarButton>
-              </a>
+              <BookDemoLink />
 
               <Link href="/" style={{ textDecoration: "none" }}>
                 <span

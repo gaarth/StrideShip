@@ -86,9 +86,7 @@ export function CTA() {
 
           <motion.div variants={fadeUp} style={{ position: "relative", zIndex: 1, display: "inline-block" }}>
             <a
-              href="https://cal.com/gaarth-godbole/audit-call"
-              target="_blank"
-              rel="noopener noreferrer"
+              href="/book-a-demo"
               className="cta-demo-btn"
               style={{
                 display: "inline-flex",

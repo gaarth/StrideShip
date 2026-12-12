@@ -1,44 +1,37 @@
 "use client";
 
-import { useEffect, useState, type ReactNode } from "react";
+import { useEffect, type ReactNode } from "react";
+import { MotionConfig } from "framer-motion";
 
 /**
- * Defer Lenis until after first paint / idle so it doesn't compete with LCP JS.
- * Native scroll works until Lenis mounts — no visual change once active.
+ * Initialize smooth scrolling after the first paint without remounting the page.
  */
 export function SmoothScroll({ children }: { children: ReactNode }) {
-  const [Lenis, setLenis] = useState<null | typeof import("lenis/react").ReactLenis>(null);
-
   useEffect(() => {
-    let cancelled = false;
-    const mount = () => {
-      import("lenis/react").then((mod) => {
-        if (!cancelled) setLenis(() => mod.ReactLenis);
-      });
+    const preference = window.matchMedia("(prefers-reduced-motion: reduce)");
+    let lenis: import("lenis").default | undefined;
+    let version = 0;
+
+    const syncScroll = async () => {
+      const request = ++version;
+      lenis?.destroy();
+      lenis = undefined;
+      if (preference.matches) return;
+
+      const { default: Lenis } = await import("lenis");
+      if (request !== version) return;
+      lenis = new Lenis({ autoRaf: true, lerp: 0.085, wheelMultiplier: 0.95 });
     };
-    const w = window as Window & {
-      requestIdleCallback?: (cb: () => void, o?: { timeout: number }) => number;
-      cancelIdleCallback?: (id: number) => void;
-    };
-    if (typeof w.requestIdleCallback === "function") {
-      const id = w.requestIdleCallback(mount, { timeout: 1200 });
-      return () => {
-        cancelled = true;
-        w.cancelIdleCallback?.(id);
-      };
-    }
-    const t = w.setTimeout(mount, 200);
+
+    const timer = window.setTimeout(syncScroll, 200);
+    preference.addEventListener("change", syncScroll);
     return () => {
-      cancelled = true;
-      w.clearTimeout(t);
+      ++version;
+      window.clearTimeout(timer);
+      preference.removeEventListener("change", syncScroll);
+      lenis?.destroy();
     };
   }, []);
 
-  if (!Lenis) return <>{children}</>;
-
-  return (
-    <Lenis root options={{ lerp: 0.05, wheelMultiplier: 1.1, smoothWheel: true }}>
-      {children}
-    </Lenis>
-  );
+  return <MotionConfig reducedMotion="user">{children}</MotionConfig>;
 }

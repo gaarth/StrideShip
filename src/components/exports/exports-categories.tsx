@@ -23,7 +23,7 @@ export function ExportsCategories({ onSelectCategory }: ExportsCategoriesProps) 
       id="sectors"
       style={{
         padding: "clamp(60px, 8vh, 100px) 0",
-        backgroundColor: "#F5F4F0",
+        backgroundColor: "#e8eef4",
         borderTop: "1px solid rgba(0, 0, 0, 0.06)",
       }}
     >
@@ -232,29 +232,18 @@ export function ExportsCategories({ onSelectCategory }: ExportsCategoriesProps) 
 
                   {/* Action Button - Sleek, no generic shadow */}
                   <button
+                    className="glass-tile"
                     onClick={() => handleSelect(cat)}
                     style={{
                       width: "100%",
                       padding: "14px",
                       borderRadius: "12px",
-                      border: "1px solid rgba(0,0,0,0.1)",
-                      backgroundColor: "transparent",
-                      color: "#0F172A",
                       fontSize: "0.9rem",
                       fontWeight: 600,
                       cursor: "pointer",
-                      transition: "all 0.2s ease",
                       display: "flex",
                       alignItems: "center",
                       justifyContent: "space-between",
-                    }}
-                    onMouseEnter={(e) => {
-                      e.currentTarget.style.backgroundColor = "#0F172A";
-                      e.currentTarget.style.color = "#FFFFFF";
-                    }}
-                    onMouseLeave={(e) => {
-                      e.currentTarget.style.backgroundColor = "transparent";
-                      e.currentTarget.style.color = "#0F172A";
                     }}
                   >
                     <span>Inquire about {cat.title.split(' ')[0]}</span>

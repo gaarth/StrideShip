@@ -26,7 +26,7 @@ export function StarButton({
     justifyContent: "center",
     height: typeof height === "number" ? `${height}px` : height,
     padding: "3px",
-    borderRadius: "9999px",
+    borderRadius: "12px",
     cursor: "pointer",
     textDecoration: "none",
     whiteSpace: "nowrap",
@@ -42,7 +42,7 @@ export function StarButton({
     justifyContent: "center",
     paddingLeft: typeof paddingX === "number" ? `${paddingX}px` : paddingX,
     paddingRight: typeof paddingX === "number" ? `${paddingX}px` : paddingX,
-    borderRadius: "9999px",
+    borderRadius: "12px",
     overflow: "hidden",
   };
 
@@ -55,8 +55,6 @@ export function StarButton({
           zIndex: 10,
           fontSize: typeof fontSize === "number" ? `${fontSize}px` : fontSize,
           fontWeight: 600,
-          color: "#FFFFFF",
-          textShadow: "0 1px 4px rgba(0, 0, 0, 0.4)",
           lineHeight: 1,
           letterSpacing: "-0.01em",
         }}
@@ -68,14 +66,14 @@ export function StarButton({
 
   if (href) {
     return (
-      <a href={href} target="_blank" rel="noopener noreferrer" style={outerStyle} className="blue-glass-cta navbar-glass-hover">
+      <a href={href} target="_blank" rel="noopener noreferrer" style={outerStyle} className="glass-tile">
         {content}
       </a>
     );
   }
 
   return (
-    <button style={outerStyle} className="blue-glass-cta navbar-glass-hover">
+    <button style={outerStyle} className="glass-tile">
       {content}
     </button>
   );

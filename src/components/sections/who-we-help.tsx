@@ -37,9 +37,9 @@ export function WhoWeHelp() {
       {/* Simple flat marquee in Raft bright white cards */}
       <div style={{ position: "relative", overflow: "hidden" }}>
         {/* Left fade */}
-        <div style={{ position: "absolute", left: 0, top: 0, bottom: 0, width: "15vw", background: "linear-gradient(to right, #F5F4F0 0%, transparent 100%)", zIndex: 10, pointerEvents: "none" }} />
+        <div style={{ position: "absolute", left: 0, top: 0, bottom: 0, width: "15vw", background: "linear-gradient(to right, #E8EEF4 0%, transparent 100%)", zIndex: 10, pointerEvents: "none" }} />
         {/* Right fade */}
-        <div style={{ position: "absolute", right: 0, top: 0, bottom: 0, width: "15vw", background: "linear-gradient(to left, #F5F4F0 0%, transparent 100%)", zIndex: 10, pointerEvents: "none" }} />
+        <div style={{ position: "absolute", right: 0, top: 0, bottom: 0, width: "15vw", background: "linear-gradient(to left, #E8EEF4 0%, transparent 100%)", zIndex: 10, pointerEvents: "none" }} />
 
         <div className="animate-marquee" style={{ display: "flex", gap: "clamp(15px, 1.564vw, 18px)", width: "max-content", padding: "24px 0" }}>
           {doubled.map((item, i) => (

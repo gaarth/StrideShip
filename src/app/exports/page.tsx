@@ -1,6 +1,5 @@
 import type { Metadata } from "next";
 import { Navbar } from "@/components/sections/navbar";
-import { Footer } from "@/components/sections/footer";
 import { ExportsHero } from "@/components/exports/exports-hero";
 import { ExportsModel } from "@/components/exports/exports-model";
 import { ExportsCategories } from "@/components/exports/exports-categories";
@@ -107,7 +106,7 @@ export default function ExportsPage() {
     <main
       style={{
         position: "relative",
-        backgroundColor: "#F5F4F0", // Raft warm off-white cream background
+        backgroundColor: "#e8eef4",
         color: "#0F172A",
         minHeight: "100vh",
       }}
@@ -138,7 +137,6 @@ export default function ExportsPage() {
         <ExportsInquiryForm />
       </article>
 
-      <Footer />
     </main>
   );
 }

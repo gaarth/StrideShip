@@ -1,6 +1,5 @@
 import { Navbar } from "@/components/sections/navbar";
-import { Footer } from "@/components/sections/footer";
-import { StarButton } from "@/components/ui/star-button";
+import { BookDemoLink } from "@/components/sections/route-visuals";
 import { blogPosts } from "@/lib/blog-data";
 import { notFound } from "next/navigation";
 import Link from "next/link";
@@ -137,14 +136,11 @@ export default async function BlogPostPage({ params }: Props) {
             <p style={{ fontSize: "clamp(13px, 0.938vw, 14px)", color: "#94A3B8", marginBottom: "24px", lineHeight: 1.6 }}>
               15-minute call · No commitment · Honest assessment
             </p>
-            <StarButton href="https://cal.com/gaarth-godbole/audit-call" height={54} paddingX={38} fontSize="clamp(0.781rem, 1.168vw, 0.856rem)">
-              Book a Demo
-            </StarButton>
+            <BookDemoLink />
           </div>
         </div>
       </article>
 
-      <Footer />
     </main>
   );
 }

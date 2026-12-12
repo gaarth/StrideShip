@@ -14,4 +14,12 @@ Site images and media live under `public/` and are committed so `git pull` on an
 
 `screenshots/` is reference only (competitor/inspiration), not required at runtime.
 
-After clone: `npm install` → `npm run dev`. Copy `.env.example` → `.env.local` and set `RESEND_API_KEY` if you need demo form email.
+After clone: `npm install` → `npm run dev`.
+
+Create `.env.local` (not in git) with at least:
+
+```bash
+RESEND_API_KEY=re_...   # required for demo/exports email on Vercel and locally
+```
+
+Match the same variable in **Vercel → Project → Environment Variables** for production forms.

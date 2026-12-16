@@ -34,10 +34,10 @@ export function ExportsInquiryForm() {
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [submitted, setSubmitted] = useState(false);
   const [showErrors, setShowErrors] = useState(false);
+  const [submitError, setSubmitError] = useState(false);
   const inputRef = useRef<HTMLInputElement>(null);
 
   const totalSteps = 4;
-  const progress = ((step + 1) / totalSteps) * 100;
 
   // Validation logic
   const validateStep = (currentStep: number) => {
@@ -79,20 +79,6 @@ export function ExportsInquiryForm() {
     }
   }, [step]);
 
-  // Handle Enter key progression
-  useEffect(() => {
-    const handleKeyDown = (e: KeyboardEvent) => {
-      if (e.key === "Enter" && step > 0 && step < totalSteps - 1) {
-        e.preventDefault();
-        handleNextClick();
-      }
-    };
-    window.addEventListener("keydown", handleKeyDown);
-    return () => window.removeEventListener("keydown", handleKeyDown);
-    // handleNextClick is stable enough for Enter-to-advance; avoid rebinding each render
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [step, formData, totalSteps]);
-
   const productOptions = PRODUCT_CATEGORIES.map((c) => c.title);
   productOptions.push("Other");
 
@@ -103,6 +89,7 @@ export function ExportsInquiryForm() {
     }
     setShowErrors(false);
     setIsSubmitting(true);
+    setSubmitError(false);
     try {
       const res = await fetch("/api/exports/inquire", {
         method: "POST",
@@ -113,10 +100,10 @@ export function ExportsInquiryForm() {
       if (res.ok) {
         setSubmitted(true);
       } else {
-        alert("Something went wrong. Please try again.");
+        setSubmitError(true);
       }
     } catch {
-      alert("Error submitting the form.");
+      setSubmitError(true);
     }
     setIsSubmitting(false);
   };
@@ -142,10 +129,13 @@ export function ExportsInquiryForm() {
 
     return (
       <div style={{ display: "flex", flexDirection: "column", gap: "6px" }}>
-        <label style={{ fontSize: "0.85rem", fontWeight: 600, color: "#475569", textTransform: "uppercase", letterSpacing: "0.05em" }}>
-          {label} {required && <span style={{ color: "#EF4444" }}>*</span>}
+        <label htmlFor={`inquiry-${field}`} style={{ fontSize: "0.85rem", fontWeight: 600, color: "var(--export-muted)", textTransform: "uppercase", letterSpacing: "0.05em" }}>
+          {label} {required && <span style={{ color: "var(--exports-error)" }}>*</span>}
         </label>
         <input
+          id={`inquiry-${field}`}
+          aria-required={required}
+          aria-invalid={hasError}
           ref={isRef ? inputRef : null}
           type={type}
           placeholder={placeholder}
@@ -157,7 +147,7 @@ export function ExportsInquiryForm() {
           className={`clean-input ${hasError ? "error" : ""}`}
         />
         {hasError && type === "email" && value.trim() && (
-          <span style={{ color: "#EF4444", fontSize: "0.8rem", marginTop: "4px" }}>Please enter a valid email address.</span>
+          <span style={{ color: "var(--exports-error)", fontSize: "0.8rem", marginTop: "4px" }}>Please enter a valid email address.</span>
         )}
       </div>
     );
@@ -168,12 +158,12 @@ export function ExportsInquiryForm() {
       case 0:
         return (
           <div className="form-step">
-            <h3 style={{ fontSize: "clamp(1.5rem, 3vw, 2rem)", fontWeight: 800, color: "#0F172A", marginBottom: "16px", letterSpacing: "-0.03em", lineHeight: 1.1 }}>
+            <h3 style={{ fontSize: "clamp(1.5rem, 3vw, 2rem)", fontWeight: 600, color: "var(--export-ink)", marginBottom: "16px", letterSpacing: "-0.03em", lineHeight: 1.1 }}>
               What describes your business?
             </h3>
-            <p style={{ color: "#475569", marginBottom: "32px", fontSize: "1rem" }}>Select one to customize your inquiry flow.</p>
+            <p style={{ color: "var(--export-muted)", marginBottom: "32px", fontSize: "1rem" }}>Select one to customize your inquiry flow.</p>
             
-            <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(240px, 1fr))", gap: "16px" }}>
+            <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(min(100%, 240px), 1fr))", gap: "16px" }}>
               <button
                 onClick={() => {
                   setFormData({ ...formData, inquiryType: "manufacturer" });
@@ -185,9 +175,9 @@ export function ExportsInquiryForm() {
                 style={{
                   padding: "32px 24px",
                   borderRadius: "16px",
-                  border: formData.inquiryType === "manufacturer" ? "2px solid #0F172A" : "1px solid rgba(0,0,0,0.1)",
-                  backgroundColor: formData.inquiryType === "manufacturer" ? "rgba(15, 23, 42, 0.03)" : "#FFFFFF",
-                  color: "#0F172A",
+                  border: formData.inquiryType === "manufacturer" ? "1px solid var(--steel)" : "1px solid var(--export-border-strong)",
+                  backgroundColor: formData.inquiryType === "manufacturer" ? "var(--export-hover)" : "var(--export-surface)",
+                  color: "var(--export-ink)",
                   fontSize: "1.1rem",
                   fontWeight: 600,
                   cursor: "pointer",
@@ -199,7 +189,7 @@ export function ExportsInquiryForm() {
                 }}
               >
                 Indian Manufacturer
-                <span style={{ fontSize: "0.85rem", color: "#64748B", fontWeight: 400 }}>I want to export my products globally.</span>
+                <span style={{ fontSize: "0.85rem", color: "var(--export-muted)", fontWeight: 400 }}>I want to export my products globally.</span>
               </button>
 
               <button
@@ -212,9 +202,9 @@ export function ExportsInquiryForm() {
                 style={{
                   padding: "32px 24px",
                   borderRadius: "16px",
-                  border: formData.inquiryType === "buyer" ? "2px solid #0F172A" : "1px solid rgba(0,0,0,0.1)",
-                  backgroundColor: formData.inquiryType === "buyer" ? "rgba(15, 23, 42, 0.03)" : "#FFFFFF",
-                  color: "#0F172A",
+                  border: formData.inquiryType === "buyer" ? "1px solid var(--steel)" : "1px solid var(--export-border-strong)",
+                  backgroundColor: formData.inquiryType === "buyer" ? "var(--export-hover)" : "var(--export-surface)",
+                  color: "var(--export-ink)",
                   fontSize: "1.1rem",
                   fontWeight: 600,
                   cursor: "pointer",
@@ -226,7 +216,7 @@ export function ExportsInquiryForm() {
                 }}
               >
                 International Buyer
-                <span style={{ fontSize: "0.85rem", color: "#64748B", fontWeight: 400 }}>I want to source products from India.</span>
+                <span style={{ fontSize: "0.85rem", color: "var(--export-muted)", fontWeight: 400 }}>I want to source products from India.</span>
               </button>
             </div>
           </div>
@@ -234,7 +224,7 @@ export function ExportsInquiryForm() {
       case 1:
         return (
           <div className="form-step">
-            <h3 style={{ fontSize: "clamp(1.5rem, 3vw, 2rem)", fontWeight: 800, color: "#0F172A", marginBottom: "16px", letterSpacing: "-0.03em", lineHeight: 1.1 }}>
+            <h3 style={{ fontSize: "clamp(1.5rem, 3vw, 2rem)", fontWeight: 600, color: "var(--export-ink)", marginBottom: "16px", letterSpacing: "-0.03em", lineHeight: 1.1 }}>
               {formData.inquiryType === "manufacturer"
                 ? "Which sector do you operate in?"
                 : "What are you looking to source?"}
@@ -249,18 +239,17 @@ export function ExportsInquiryForm() {
                     setFormData(next);
                     setShowErrors(false);
                     if (opt !== "Other") {
-                      setTimeout(() => {
-                        setShowErrors(false);
-                        setStep((s) => Math.min(s + 1, totalSteps - 1));
-                      }, 280);
+                      setStep(2);
                     }
                   }}
+                  aria-pressed={formData.productOfInterest === opt}
+                  className="product-select-btn"
                   style={{
-                    padding: "16px 24px",
+                    padding: "12px 16px",
                     borderRadius: "9999px",
-                    border: formData.productOfInterest === opt ? "2px solid #0F172A" : (showErrors && !formData.productOfInterest ? "1px solid #EF4444" : "1px solid rgba(0,0,0,0.1)"),
-                    backgroundColor: formData.productOfInterest === opt ? "var(--glass-selected)" : (showErrors && !formData.productOfInterest ? "rgba(239, 68, 68, 0.05)" : "#FFFFFF"),
-                    color: formData.productOfInterest === opt ? "#233743" : "#0F172A",
+                    border: formData.productOfInterest === opt ? "1px solid var(--steel)" : (showErrors && !formData.productOfInterest ? "1px solid var(--exports-error)" : "1px solid var(--export-border-strong)"),
+                    backgroundColor: formData.productOfInterest === opt ? "var(--export-hover)" : (showErrors && !formData.productOfInterest ? "var(--export-surface)" : "var(--export-surface)"),
+                    color: "var(--export-ink)",
                     fontSize: "0.95rem",
                     fontWeight: 500,
                     cursor: "pointer",
@@ -273,7 +262,7 @@ export function ExportsInquiryForm() {
             </div>
             
             {showErrors && !formData.productOfInterest && (
-              <span style={{ color: "#EF4444", fontSize: "0.85rem", fontWeight: 500 }}>Please select a category above.</span>
+              <span style={{ color: "var(--exports-error)", fontSize: "0.85rem", fontWeight: 500 }}>Please select a category above.</span>
             )}
 
             {formData.productOfInterest === "Other" && (
@@ -286,7 +275,7 @@ export function ExportsInquiryForm() {
       case 2:
         return (
           <div className="form-step">
-            <h3 style={{ fontSize: "clamp(1.5rem, 3vw, 2rem)", fontWeight: 800, color: "#0F172A", marginBottom: "32px", letterSpacing: "-0.03em", lineHeight: 1.1 }}>
+            <h3 style={{ fontSize: "clamp(1.5rem, 3vw, 2rem)", fontWeight: 600, color: "var(--export-ink)", marginBottom: "32px", letterSpacing: "-0.03em", lineHeight: 1.1 }}>
               Who should we contact?
             </h3>
             <div style={{ display: "flex", flexDirection: "column", gap: "32px" }}>
@@ -299,7 +288,7 @@ export function ExportsInquiryForm() {
       case 3:
         return (
           <div className="form-step">
-            <h3 style={{ fontSize: "clamp(1.5rem, 3vw, 2rem)", fontWeight: 800, color: "#0F172A", marginBottom: "32px", letterSpacing: "-0.03em", lineHeight: 1.1 }}>
+            <h3 style={{ fontSize: "clamp(1.5rem, 3vw, 2rem)", fontWeight: 600, color: "var(--export-ink)", marginBottom: "32px", letterSpacing: "-0.03em", lineHeight: 1.1 }}>
               Final details to prepare your audit.
             </h3>
             <div style={{ display: "flex", flexDirection: "column", gap: "32px" }}>
@@ -310,10 +299,13 @@ export function ExportsInquiryForm() {
                   {renderInput("Years in Business", "e.g. 15", formData.yearsInBusiness, "yearsInBusiness", "number", true, false)}
                   
                   <div style={{ display: "flex", flexDirection: "column", gap: "6px" }}>
-                    <label style={{ fontSize: "0.85rem", fontWeight: 600, color: "#475569", textTransform: "uppercase", letterSpacing: "0.05em" }}>
-                      Company Address / Plant Location <span style={{ color: "#EF4444" }}>*</span>
+                    <label htmlFor="inquiry-address" style={{ fontSize: "0.85rem", fontWeight: 600, color: "var(--export-muted)", textTransform: "uppercase", letterSpacing: "0.05em" }}>
+                      Company Address / Plant Location <span style={{ color: "var(--exports-error)" }}>*</span>
                     </label>
                     <textarea
+                      id="inquiry-address"
+                      aria-required="true"
+                      aria-invalid={showErrors && !formData.address.trim()}
                       placeholder="Full address of processing plant or office"
                       value={formData.address}
                       onChange={(e) => {
@@ -336,43 +328,14 @@ export function ExportsInquiryForm() {
   };
 
   return (
-    <section
-      id="inquiry-form"
-      style={{
-        padding: "clamp(60px, 10vh, 120px) 0",
-        backgroundColor: "#FFFFFF",
-        borderTop: "1px solid rgba(0, 0, 0, 0.06)",
-        scrollMarginTop: "100px",
-      }}
-    >
-      <style dangerouslySetInnerHTML={{__html: `
-        .clean-input {
-          width: 100%;
-          padding: 12px 0;
-          border: none;
-          border-bottom: 2px solid rgba(0,0,0,0.1);
-          background-color: transparent;
-          font-size: 1.2rem;
-          color: #0F172A;
-          outline: none;
-          transition: border-color 0.3s ease;
-          border-radius: 0;
+    <section id="inquiry-form" className="sec exports-section" aria-labelledby="exports-inquiry-title">
+      <div className="wrap exports-form" onKeyDown={(event) => {
+        if (event.key === "Enter" && event.target instanceof HTMLInputElement && step > 0 && step < totalSteps - 1) {
+          event.preventDefault();
+          handleNextClick();
         }
-        .clean-input::placeholder {
-          color: #94A3B8;
-        }
-        .clean-input:focus {
-          border-bottom-color: #0F172A;
-        }
-        .clean-input.error {
-          border-bottom-color: #EF4444;
-        }
-        .type-select-btn:hover {
-          border-color: #0F172A !important;
-        }
-      `}} />
-
-      <div style={{ width: "92%", maxWidth: "760px", margin: "0 auto" }}>
+      }}>
+        <h2 id="exports-inquiry-title" className="ss-h2">Start an export inquiry</h2>
         {submitted ? (
           <motion.div
             initial={{ opacity: 0, y: 20 }}
@@ -382,7 +345,7 @@ export function ExportsInquiryForm() {
           >
             <div style={{
               width: "64px", height: "64px", borderRadius: "50%",
-              backgroundColor: "#0F172A", color: "white",
+              backgroundColor: "var(--export-hover)", color: "var(--export-ink)",
               display: "flex", alignItems: "center", justifyContent: "center",
               margin: "0 auto 32px auto"
             }}>
@@ -390,23 +353,18 @@ export function ExportsInquiryForm() {
                 <polyline points="20 6 9 17 4 12" />
               </svg>
             </div>
-            <h2 style={{ fontSize: "2.5rem", fontWeight: 800, color: "#0F172A", marginBottom: "16px", letterSpacing: "-0.04em" }}>
+            <h2 style={{ fontSize: "2.5rem", fontWeight: 600, color: "var(--export-ink)", marginBottom: "16px", letterSpacing: "-0.04em" }}>
               Inquiry Received
             </h2>
-            <p style={{ fontSize: "1.1rem", color: "#475569", maxWidth: "400px", margin: "0 auto" }}>
+            <p style={{ fontSize: "1.1rem", color: "var(--export-muted)", maxWidth: "400px", margin: "0 auto" }}>
               Our trade desk will review your profile and contact you within 24 hours to schedule an initial audit.
             </p>
           </motion.div>
         ) : (
-          <div style={{ position: "relative", minHeight: "500px", display: "flex", flexDirection: "column" }}>
-            
-            {/* Ultra-thin Progress Bar fixed to top */}
-            <div style={{ position: "absolute", top: "-40px", left: 0, width: "100%", height: "2px", backgroundColor: "rgba(0,0,0,0.05)" }}>
-              <div style={{ height: "100%", backgroundColor: "#0F172A", width: `${progress}%`, transition: "width 0.4s cubic-bezier(0.16, 1, 0.3, 1)" }} />
-            </div>
-
-            {/* Content Area */}
-            <div style={{ flex: 1, paddingTop: "20px" }}>
+          <div>
+            <p className="exports-meta mt-4">Step {step + 1} of {totalSteps}</p>
+            <progress className="exports-form__progress" aria-label="Inquiry progress" value={step + 1} max={totalSteps} />
+            <div>
               <AnimatePresence mode="wait">
                 <motion.div
                   key={step}
@@ -420,14 +378,16 @@ export function ExportsInquiryForm() {
               </AnimatePresence>
             </div>
 
+            {submitError && <p role="alert" className="mt-5 text-[var(--exports-error)]">Your inquiry could not be sent. Please try again.</p>}
+
             {/* Navigation Bar */}
             <div style={{ 
               display: "flex", 
               alignItems: "center", 
               justifyContent: "space-between", 
-              marginTop: "60px",
-              paddingTop: "24px",
-              borderTop: step > 0 ? "1px solid rgba(0,0,0,0.06)" : "none"
+              marginTop: step > 0 ? "32px" : 0,
+              paddingTop: step > 0 ? "20px" : 0,
+              borderTop: step > 0 ? "1px solid var(--export-border)" : "none"
             }}>
               {step > 0 ? (
                 <button
@@ -436,7 +396,7 @@ export function ExportsInquiryForm() {
                     padding: "12px 0",
                     background: "none",
                     border: "none",
-                    color: "#64748B",
+                    color: "var(--export-muted)",
                     fontSize: "0.95rem",
                     fontWeight: 600,
                     cursor: "pointer",
@@ -454,12 +414,12 @@ export function ExportsInquiryForm() {
               {step > 0 && (
                 <div style={{ display: "flex", alignItems: "center", gap: "16px" }}>
                   {step < totalSteps - 1 && (
-                    <span style={{ fontSize: "0.75rem", color: "#94A3B8", display: "none" }} className="hidden sm:inline-block">
+                    <span style={{ fontSize: "0.75rem", color: "var(--export-muted)", display: "none" }} className="hidden sm:inline-block">
                       Press <strong>Enter ↵</strong>
                     </span>
                   )}
                   <button
-                    className="glass-tile"
+                    className="exports-button exports-button--primary"
                     onClick={() => {
                       if (step === totalSteps - 1) submitForm();
                       else handleNextClick();

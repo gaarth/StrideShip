@@ -46,7 +46,7 @@ export function LandingAdaptiveDesk() {
   };
 
   return (
-    <section className="ss-feature-surface py-20 md:py-28 border-b border-slate-200/70" aria-labelledby="adapt-h">
+    <section className="ss-feature-surface sec border-b border-slate-200/70" aria-labelledby="adapt-h">
       <div className="wrap">
         <motion.div
           initial={{ opacity: 0, y: 16 }}
@@ -65,7 +65,7 @@ export function LandingAdaptiveDesk() {
           </p>
         </motion.div>
 
-        <div className="mt-12 grid gap-12 md:gap-16">
+        <div className="ss-feature-rows">
           {/* Card 1: Collaborative by design */}
           <motion.div
             initial={{ opacity: 0, y: 18 }}
@@ -73,7 +73,7 @@ export function LandingAdaptiveDesk() {
             viewport={{ once: true, amount: 0.2 }}
             transition={{ duration: 0.5, delay: 0.05 }}
           >
-            <Card className="ss-feature-row grid items-center gap-6 bg-transparent p-0 text-slate-900 shadow-none ring-0 md:grid-cols-2 md:gap-12">
+            <Card className="ss-feature-row grid items-center bg-transparent p-0 text-slate-900 shadow-none ring-0">
               <div className="relative flex min-h-72 flex-col justify-center overflow-hidden rounded-2xl border border-slate-200 feature-preview p-4 text-[#0e1a24]">
                 <div
                   className="pointer-events-none absolute inset-0 opacity-45"
@@ -125,7 +125,7 @@ export function LandingAdaptiveDesk() {
                           </span>
                           <span className="font-medium text-slate-800">{row.label}</span>
                         </div>
-                        <span className="inline-flex items-center gap-1 font-medium text-emerald-700">
+                        <span className="inline-flex items-center gap-1 font-medium text-slate-700">
                           {row.state}
                           <CheckCircle2 className="size-3.5" />
                         </span>
@@ -152,7 +152,7 @@ export function LandingAdaptiveDesk() {
             viewport={{ once: true, amount: 0.2 }}
             transition={{ duration: 0.5, delay: 0.12 }}
           >
-            <Card className="ss-feature-row ss-feature-row--reverse grid items-center gap-6 bg-transparent p-0 text-slate-900 shadow-none ring-0 md:grid-cols-2 md:gap-12">
+            <Card className="ss-feature-row ss-feature-row--reverse grid items-center bg-transparent p-0 text-slate-900 shadow-none ring-0">
               <div className="relative flex min-h-72 flex-col justify-between overflow-hidden rounded-2xl border border-slate-200 feature-preview p-4 text-[#0e1a24]">
                 <div
                   className="pointer-events-none absolute inset-0 opacity-45"
@@ -208,7 +208,7 @@ export function LandingAdaptiveDesk() {
                     }`}
                   >
                     <span className="text-slate-500">Quote from</span>
-                    <span className="mono rounded bg-emerald-50 px-1.5 py-0.5 text-[10.5px] font-semibold text-emerald-800 border border-emerald-200">
+                    <span className="mono rounded bg-slate-100 px-1.5 py-0.5 text-[10.5px] font-semibold text-slate-700 border border-slate-200">
                       NVOCC A · Row 12
                     </span>
                   </button>
@@ -253,30 +253,17 @@ export function LandingAdaptiveDesk() {
             viewport={{ once: true, amount: 0.2 }}
             transition={{ duration: 0.5, delay: 0.2 }}
           >
-            <Card className="ss-feature-row grid items-center gap-6 bg-transparent p-0 text-slate-900 shadow-none ring-0 md:grid-cols-2 md:gap-12">
-              <div className="relative flex min-h-72 flex-col justify-between overflow-hidden rounded-2xl border border-slate-200 feature-preview p-4 text-[#0e1a24]">
-                <div
-                  className="pointer-events-none absolute inset-0 opacity-45"
-                  style={{
-                    backgroundImage: "radial-gradient(rgba(14,26,36,0.14) 1px, transparent 1px)",
-                    backgroundSize: "14px 14px",
-                  }}
-                />
+            <Card className="ss-feature-row grid items-center bg-transparent p-0 text-slate-900 shadow-none ring-0">
+              <div className="ss-review">
 
-                <div className="relative flex items-center justify-between text-[11px] font-semibold text-slate-700">
-                  <span>Pre-Filing Gate · Click to inspect</span>
-                  <span className="mono text-[10px] text-slate-500">3 checks</span>
+                <div className="ss-review__meta">
+                  <span>Pre-filing gate</span>
+                  <span className="mono">{reviewStack.length} checks</span>
                 </div>
 
-                <div className="relative my-auto flex flex-col gap-2">
+                <div className="ss-review__checks">
                   {reviewStack.map((item, idx) => {
                     const isActive = idx === activeReviewIdx;
-                    const badgeStyle =
-                      item.tone === "risk"
-                        ? "bg-red-50 text-red-700 border-red-200"
-                        : item.tone === "warn"
-                        ? "bg-amber-50 text-amber-800 border-amber-200"
-                        : "bg-emerald-50 text-emerald-700 border-emerald-200";
                     const Icon =
                       item.tone === "risk" ? ShieldAlert : item.tone === "warn" ? AlertTriangle : Check;
                     return (
@@ -284,28 +271,26 @@ export function LandingAdaptiveDesk() {
                         key={item.id}
                         type="button"
                         onClick={() => setActiveReviewIdx(idx)}
-                        className={`w-full rounded-xl border bg-white p-3 text-left transition-all cursor-pointer ${
-                          isActive
-                            ? "border-slate-900 shadow-[0_12px_28px_-10px_rgba(14,26,36,0.22)] scale-[1.01]"
-                            : "border-slate-200/90 opacity-78 hover:opacity-100"
-                        }`}
+                        aria-expanded={isActive}
+                        className="ss-review__check"
                       >
                         <div className="flex items-center justify-between gap-2">
                           <span
-                            className={`inline-flex items-center gap-1 rounded-md border px-2 py-0.5 text-[10.5px] font-semibold ${badgeStyle}`}
+                            className="ss-review__status"
+                            data-tone={item.tone}
                           >
                             <Icon className="size-3" />
                             {item.status}
                           </span>
-                          <span className="mono text-[10px] text-slate-400">0{idx + 1}</span>
+                          <span className="mono ss-review__index">0{idx + 1}</span>
                         </div>
-                        <div className="mt-1.5 text-[12px] font-semibold leading-snug text-slate-900">
+                        <div className="ss-review__title">
                           {item.title}
                         </div>
                         {isActive && (
-                          <div className="mt-1.5 border-t border-slate-100 pt-1.5 text-[10.5px] text-slate-600">
+                          <div className="ss-review__detail">
                             <div>{item.detail}</div>
-                            <div className="mt-1 font-medium text-slate-800">→ {item.footer}</div>
+                            <div className="ss-review__resolution">→ {item.footer}</div>
                           </div>
                         )}
                       </button>
@@ -313,7 +298,7 @@ export function LandingAdaptiveDesk() {
                   })}
                 </div>
 
-                <div className="relative flex items-center justify-between text-[10.5px] text-slate-500">
+                <div className="ss-review__meta">
                   <span>Every edit logged locally in SQLite</span>
                   <ArrowRight className="size-3.5" />
                 </div>

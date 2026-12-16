@@ -18,41 +18,85 @@ const TICKER_BY_STEP = [
   [7, 9, 2, 1],
 ];
 
+function getPinGeometry(stage: HTMLDivElement, sticky: HTMLDivElement) {
+  if (!stage.hasAttribute("data-pinned")) return;
+  const top = Number.parseFloat(window.getComputedStyle(sticky).top);
+  const travel = stage.offsetHeight - sticky.offsetHeight;
+  return { distance: top - stage.getBoundingClientRect().top, travel };
+}
+
 export function LandingShowcase() {
   const [step, setStep] = useState(1);
-  const go = setStep;
-
   const stageRef = useRef<HTMLDivElement>(null);
   const stickyRef = useRef<HTMLDivElement>(null);
+  const fillRef = useRef<HTMLSpanElement>(null);
+
+  const go = (next: number) => {
+    setStep(next);
+    const stage = stageRef.current;
+    const sticky = stickyRef.current;
+    const fill = fillRef.current;
+    if (!stage || !sticky || !fill) return;
+
+    const geometry = getPinGeometry(stage, sticky);
+    if (geometry && geometry.distance >= 0 && geometry.distance <= geometry.travel) {
+      const midpoint = (next - 0.5) / STEPS.length;
+      window.scrollTo({ top: window.scrollY - geometry.distance + geometry.travel * midpoint, behavior: "instant" });
+    } else {
+      fill.style.transform = `scaleY(${next / STEPS.length})`;
+    }
+
+    if (document.activeElement?.closest(".ss-pane")) {
+      document.getElementById(`tab-${next}`)?.focus({ preventScroll: true });
+    }
+  };
 
   useEffect(() => {
     const stage = stageRef.current;
     const sticky = stickyRef.current;
-    if (!stage || !sticky) return;
+    const fill = fillRef.current;
+    if (!stage || !sticky || !fill) return;
 
-    let previousScrollStep: number | undefined;
-    const updateStep = () => {
-      const top = Number.parseFloat(window.getComputedStyle(sticky).top);
-      const travel = stage.offsetHeight - sticky.offsetHeight;
-      if (!Number.isFinite(top) || travel <= 0) {
-        previousScrollStep = undefined;
-        return;
-      }
+    const preference = window.matchMedia("(prefers-reduced-motion: reduce), (max-width: 560px)");
+    let frame = 0;
+    let previousProgress: number | undefined;
 
-      const progress = (top - stage.getBoundingClientRect().top) / travel;
-      const scrollStep = Math.min(STEPS.length, Math.max(1, Math.floor(progress * STEPS.length) + 1));
-      if (scrollStep !== previousScrollStep) {
-        previousScrollStep = scrollStep;
-        setStep(scrollStep);
-      }
+    const update = () => {
+      frame = 0;
+      const geometry = getPinGeometry(stage, sticky);
+      if (!geometry) return;
+      const progress = Math.min(1, Math.max(0, geometry.distance / geometry.travel));
+      if (progress === previousProgress) return;
+      previousProgress = progress;
+      fill.style.transform = `scaleY(${progress})`;
+      setStep(Math.min(STEPS.length, Math.floor(progress * STEPS.length) + 1));
     };
 
-    updateStep();
-    window.addEventListener("scroll", updateStep, { passive: true });
-    window.addEventListener("resize", updateStep);
+    const queueUpdate = () => {
+      if (!frame) frame = window.requestAnimationFrame(update);
+    };
+
+    const measure = () => {
+      const height = sticky.offsetHeight;
+      sticky.style.setProperty("--show-height", `${height}px`);
+      const pinned = !preference.matches && height + 112 <= document.documentElement.clientHeight;
+      stage.toggleAttribute("data-pinned", pinned);
+      if (!pinned) previousProgress = undefined;
+      queueUpdate();
+    };
+
+    const sizeObserver = new ResizeObserver(measure);
+    sizeObserver.observe(sticky);
+    measure();
+    window.addEventListener("scroll", queueUpdate, { passive: true });
+    window.addEventListener("resize", measure);
+    preference.addEventListener("change", measure);
     return () => {
-      window.removeEventListener("scroll", updateStep);
-      window.removeEventListener("resize", updateStep);
+      sizeObserver.disconnect();
+      window.cancelAnimationFrame(frame);
+      window.removeEventListener("scroll", queueUpdate);
+      window.removeEventListener("resize", measure);
+      preference.removeEventListener("change", measure);
     };
   }, []);
 
@@ -63,7 +107,7 @@ export function LandingShowcase() {
     e.preventDefault();
     const next = (step - 1 + offset + STEPS.length) % STEPS.length;
     go(next + 1);
-    e.currentTarget.querySelectorAll<HTMLButtonElement>('[role="tab"]')[next]?.focus();
+    e.currentTarget.querySelectorAll<HTMLButtonElement>('[role="tab"]')[next]?.focus({ preventScroll: true });
   };
 
   return (
@@ -75,7 +119,7 @@ export function LandingShowcase() {
     >
       <div className="wrap ss-show__head" data-reveal>
         <p className="eyebrow">See it work</p>
-        <h2 id="show-h" className="ss-h2" style={{ maxWidth: "22ch" }}>
+        <h2 id="show-h" className="ss-h2">
           One shipment, four checks, nothing filed without your approval.
         </h2>
       </div>
@@ -108,7 +152,8 @@ export function LandingShowcase() {
               ))}
             </div>
 
-            <div>
+            <div className="ss-show__preview">
+              <div className="ss-show__progress" aria-hidden="true"><span ref={fillRef} /></div>
               <div className="ss-win" id="show-win" role="tabpanel" aria-labelledby={`tab-${step}`}>
                 <div className="ss-win__bar">
                   <span className="ss-win__dots" aria-hidden>
@@ -146,7 +191,7 @@ export function LandingShowcase() {
                         <Button type="button" size="xs" onClick={() => go(2)} className="rounded-md">
                           Create RFQ →
                         </Button>
-                        <Button type="button" size="xs" variant="outline" onClick={() => go(2)} className="rounded-md border-[#b4c3d4] bg-white text-[#0e1a24]">
+                        <Button type="button" size="xs" variant="outline" onClick={() => go(2)} className="rounded-md">
                           Edit
                         </Button>
                       </div>
@@ -182,7 +227,7 @@ export function LandingShowcase() {
                         <Button type="button" size="xs" onClick={() => go(3)} className="rounded-md">
                           Draft quote →
                         </Button>
-                        <Button type="button" size="xs" variant="outline" onClick={() => go(3)} className="rounded-md border-[#b4c3d4] bg-white text-[#0e1a24]">
+                        <Button type="button" size="xs" variant="outline" onClick={() => go(3)} className="rounded-md">
                           Why this rate?
                         </Button>
                       </div>
@@ -216,7 +261,7 @@ export function LandingShowcase() {
                         <Button type="button" size="xs" onClick={() => go(4)} className="rounded-md">
                           Accept fixes →
                         </Button>
-                        <Button type="button" size="xs" variant="outline" onClick={() => go(4)} className="rounded-md border-[#b4c3d4] bg-white text-[#0e1a24]">
+                        <Button type="button" size="xs" variant="outline" onClick={() => go(4)} className="rounded-md">
                           Edit
                         </Button>
                       </div>
@@ -244,7 +289,7 @@ export function LandingShowcase() {
                         <Button type="button" size="xs" onClick={() => go(1)} className="rounded-md">
                           Approve &amp; file
                         </Button>
-                        <Button type="button" size="xs" variant="outline" onClick={() => go(3)} className="rounded-md border-[#b4c3d4] bg-white text-[#0e1a24]">
+                        <Button type="button" size="xs" variant="outline" onClick={() => go(3)} className="rounded-md">
                           Hold
                         </Button>
                       </div>
@@ -281,7 +326,8 @@ export function LandingShowcase() {
                         <strong>Rate comparison</strong>
                         <span className="chip chip-warn">▲ Quote awaiting approval</span>
                       </div>
-                      <table className="ss-table">
+                      <div className="ss-table-scroll">
+                        <table className="ss-table">
                         <thead>
                           <tr>
                             <th>Carrier</th>
@@ -322,7 +368,8 @@ export function LandingShowcase() {
                             <td className="mono">20-Dec</td>
                           </tr>
                         </tbody>
-                      </table>
+                        </table>
+                      </div>
                       <p className="ss-src">
                         Sample rates. Cheapest valid rate flagged; every figure links to its source row.
                       </p>
@@ -413,7 +460,6 @@ export function LandingShowcase() {
           </div>
         </div>
       </div>
-      <div className="ss-show__spacer" />
     </section>
   );
 }

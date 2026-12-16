@@ -1,4 +1,7 @@
 import type { Metadata } from "next";
+import "@/components/landing/landing.css";
+import "@/components/exports/exports.css";
+import { ssSans } from "@/components/landing/fonts";
 import { Navbar } from "@/components/sections/navbar";
 import { ExportsHero } from "@/components/exports/exports-hero";
 import { ExportsModel } from "@/components/exports/exports-model";
@@ -103,14 +106,7 @@ const breadcrumbSchema = {
 
 export default function ExportsPage() {
   return (
-    <main
-      style={{
-        position: "relative",
-        backgroundColor: "#e8eef4",
-        color: "#0F172A",
-        minHeight: "100vh",
-      }}
-    >
+    <main className={`ss exports-page ${ssSans.variable}`}>
       {/* JSON-LD Schemas */}
       <script
         type="application/ld+json"
